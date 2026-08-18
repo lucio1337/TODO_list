@@ -85,45 +85,67 @@ class MyCustomFormState extends State<MyCustomForm> {
     return Form(
       key: _formKey,
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          TextFormField(
-            controller: titleController, // DODAJ KONTROLER
-            validator: (value) {
-              if (value.toString().trim() == '') {
-                return 'Please enter some text';
-              }
-              return null;
-            },
-            decoration: InputDecoration(
-              hintText: 'Enter your task title',
+          SizedBox(height: 20),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: 200),
+            child: TextFormField(
+              textAlign: TextAlign.center,
+              controller: titleController, // DODAJ KONTROLER
+              validator: (value) {
+                if (value.toString().trim() == '') {
+                  return 'Please enter some text';
+                }
+                return null;
+              },
+              decoration: InputDecoration(
+                labelText: 'Enter your task title',
+                border: OutlineInputBorder(),  // ← RAMKA
+                contentPadding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              ),
             ),
           ),
-          TextFormField(
-            controller: descriptionController, // DODAJ KONTROLER
-            validator: (value) {
-              if (value.toString().trim() == '') {
-                return 'Please enter some text';
-              }
-              return null;
-            },
-            decoration: InputDecoration(
-              hintText: 'Enter your task description',
+          SizedBox(height: 20),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: 200),
+            child: TextFormField(
+              textAlign: TextAlign.center,
+              controller: descriptionController, // DODAJ KONTROLER
+              validator: (value) {
+                if (value.toString().trim() == '') {
+                  return 'Please enter some text';
+                }
+                return null;
+              },
+              decoration: InputDecoration(
+                labelText: 'Enter your task description',
+                border: OutlineInputBorder(),  // ← RAMKA
+                contentPadding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              ),
             ),
           ),
-          DropdownButtonFormField<Priorities>(
-            initialValue: Priorities.medium,
-            items: [
-              DropdownMenuItem(value: Priorities.low, child: Text('Low', style: TextStyle(color: Colors.green))),
-              DropdownMenuItem(value: Priorities.medium, child: Text('Medium', style: TextStyle(color: Colors.orange))),
-              DropdownMenuItem(value: Priorities.high, child: Text('High', style: TextStyle(color: Colors.red))),
-            ],
-            onChanged: (value) {
-              setState(() {
-                selectedPriority = value!;
-                
-              });
-            },
+          SizedBox(height: 20),
+          Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 200),
+              child: DropdownButtonFormField<Priorities>(
+                initialValue: Priorities.medium,
+                alignment: Alignment.center,
+                items: [
+                  DropdownMenuItem(value: Priorities.low, child: Text('Low', style: TextStyle(color: Colors.green))),
+                  DropdownMenuItem(value: Priorities.medium, child: Text('Medium', style: TextStyle(color: Colors.orange))),
+                  DropdownMenuItem(value: Priorities.high, child: Text('High', style: TextStyle(color: Colors.red))),
+                ],
+                onChanged: (value) {
+                  setState(() {
+                    selectedPriority = value!;
+                  });
+                },
+              ),
+            ),
           ),
+          SizedBox(height: 20),
           ElevatedButton(
             onPressed: () {
               if (_formKey.currentState!.validate()) {
@@ -170,6 +192,7 @@ class _MyHomePageState extends State<MyHomePage> {
       Form(
         key: _editFormKey,
         child :Column(children: [
+          SizedBox(height: 20),
           TextFormField(autocorrect: false,
           validator: (value) {
             if (value.toString().trim() == '') {
@@ -178,12 +201,14 @@ class _MyHomePageState extends State<MyHomePage> {
             return null;
           },
            controller: titleController),
+           SizedBox(height: 20),
           TextFormField(autocorrect: false, controller: descriptionController, validator: (value) {
             if (value.toString().trim() == '') {
               return 'Please enter some text';
             }
             return null;
           }),
+          SizedBox(height: 20),
           DropdownButtonFormField<Priorities>(
             initialValue: selectedPriority,
             items: [
@@ -230,11 +255,14 @@ class _MyHomePageState extends State<MyHomePage> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
+        centerTitle: true,
       ),
       body: Center(
+
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            SizedBox(height: 20),
             MyCustomForm(onAddTask: addTask), // PRZEKAZ FUNKCJĘ
             Expanded(
               child: ListView.builder(
