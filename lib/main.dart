@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -37,11 +38,14 @@ class MyApp extends StatelessWidget {
   }
 }
 
+enum Priorities { low, medium, high }
+
 class Task{
   String title;
   String description;
   bool isDone;
-  Task({required this.title, required this.description, this.isDone = false});
+  Priorities priority;
+  Task({required this.title, required this.description, this.isDone = false, required this.priority});
 }
 
 class MyHomePage extends StatefulWidget {
@@ -63,7 +67,7 @@ class MyHomePage extends StatefulWidget {
 }
 
 class MyCustomForm extends StatefulWidget {
-  final Function(String, String) onAddTask;
+  final Function(String, String, Priorities) onAddTask;
   const MyCustomForm({super.key, required this.onAddTask});
 
   @override
@@ -74,6 +78,7 @@ class MyCustomFormState extends State<MyCustomForm> {
   final _formKey = GlobalKey<FormState>();
   TextEditingController titleController = TextEditingController();
   TextEditingController descriptionController = TextEditingController();
+  Priorities selectedPriority = Priorities.medium;
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +89,7 @@ class MyCustomFormState extends State<MyCustomForm> {
           TextFormField(
             controller: titleController, // DODAJ KONTROLER
             validator: (value) {
-              if (value == null || value.isEmpty) {
+              if (value.toString().trim() == '') {
                 return 'Please enter some text';
               }
               return null;
@@ -96,7 +101,7 @@ class MyCustomFormState extends State<MyCustomForm> {
           TextFormField(
             controller: descriptionController, // DODAJ KONTROLER
             validator: (value) {
-              if (value == null || value.isEmpty) {
+              if (value.toString().trim() == '') {
                 return 'Please enter some text';
               }
               return null;
@@ -105,12 +110,27 @@ class MyCustomFormState extends State<MyCustomForm> {
               hintText: 'Enter your task description',
             ),
           ),
+          DropdownButtonFormField<Priorities>(
+            initialValue: Priorities.medium,
+            items: [
+              DropdownMenuItem(value: Priorities.low, child: Text('Low', style: TextStyle(color: Colors.green))),
+              DropdownMenuItem(value: Priorities.medium, child: Text('Medium', style: TextStyle(color: Colors.orange))),
+              DropdownMenuItem(value: Priorities.high, child: Text('High', style: TextStyle(color: Colors.red))),
+            ],
+            onChanged: (value) {
+              setState(() {
+                selectedPriority = value!;
+                
+              });
+            },
+          ),
           ElevatedButton(
             onPressed: () {
               if (_formKey.currentState!.validate()) {
                 widget.onAddTask(
-                  titleController.text,
-                  descriptionController.text
+                  titleController.text.trim(),
+                  descriptionController.text.trim(),
+                  selectedPriority
                 );
                 titleController.clear();
                 descriptionController.clear();
@@ -126,12 +146,14 @@ class MyCustomFormState extends State<MyCustomForm> {
 
 class _MyHomePageState extends State<MyHomePage> {
   List<Task> tasks = [];
+  final _editFormKey = GlobalKey<FormState>();
 
-  void addTask(String title, String description) {
+  void addTask(String title, String description, Priorities priority) {
     setState(() {
       tasks.add(Task(
         title: title,
         description: description,
+        priority: priority
       ));
     });
   }
@@ -139,33 +161,67 @@ class _MyHomePageState extends State<MyHomePage> {
     Task task = tasks[index];
     TextEditingController titleController = TextEditingController(text: task.title);
     TextEditingController descriptionController = TextEditingController(text: task.description);
+    Priorities priorityController = task.priority;
+    Priorities selectedPriority = task.priority;
 
     showDialog(context: context, builder: (context) => AlertDialog(
       title: Text('Edit Task'),
       content:
-        Column(children: [
-          TextField(autocorrect: false, controller: titleController),
-          TextField(autocorrect: false, controller: descriptionController),
-        ],),
-        actions: [
-          TextButton(
-            onPressed: () {
+      Form(
+        key: _editFormKey,
+        child :Column(children: [
+          TextFormField(autocorrect: false,
+          validator: (value) {
+            if (value.toString().trim() == '') {
+              return 'Please enter some text';
+            }
+            return null;
+          },
+           controller: titleController),
+          TextFormField(autocorrect: false, controller: descriptionController, validator: (value) {
+            if (value.toString().trim() == '') {
+              return 'Please enter some text';
+            }
+            return null;
+          }),
+          DropdownButtonFormField<Priorities>(
+            initialValue: selectedPriority,
+            items: [
+              DropdownMenuItem(value: Priorities.low, child: Text('Low', style: TextStyle(color: Colors.green))),
+              DropdownMenuItem(value: Priorities.medium, child: Text('Medium', style: TextStyle(color: Colors.orange))),
+              DropdownMenuItem(value: Priorities.high, child: Text('High', style: TextStyle(color: Colors.red))),
+            ],
+            onChanged: (value) {
               setState(() {
-                task.title = titleController.text;
-                task.description = descriptionController.text;
+                priorityController = value!;
               });
-              Navigator.pop(context);
             },
-            child: Text('Save'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-            },
-            child: Text('Cancel'),
-          ),
-        ],
+          )
+        ],),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            if (_editFormKey.currentState!.validate()) {
+            setState(() {
+              task.title = titleController.text.trim();
+              task.description = descriptionController.text.trim();
+              task.priority = priorityController;
+            });
+            Navigator.pop(context);
+            }
+          },
+          child: Text('Save'),
+        ),
+        TextButton(
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          child: Text('Cancel'),
+        ),
+      ],
     ));
+    
   }
 
   @override
@@ -185,13 +241,15 @@ class _MyHomePageState extends State<MyHomePage> {
                 itemCount: tasks.length,
                 itemBuilder: (context, index) {
                   Task task = tasks[index];
+                  Priorities color = task.priority;
                   return ListTile(
                     onTap: () => editTask(context, index),
                     title: Text(
                       task.title,
+
                       style: TextStyle(
                         decoration: task.isDone ? TextDecoration.lineThrough : TextDecoration.none,
-                        color: task.isDone ? Colors.grey : Colors.black
+                        color: task.isDone ? Colors.grey : (color == Priorities.low ? Colors.green : (color == Priorities.medium ? Colors.orange : Colors.red))
                       ),
                     ),
                     subtitle: Text(task.description),
