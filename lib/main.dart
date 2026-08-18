@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   runApp(const MyApp());
@@ -35,6 +36,7 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+
 class Task{
   String title;
   String description;
@@ -70,8 +72,8 @@ class MyCustomForm extends StatefulWidget {
 
 class MyCustomFormState extends State<MyCustomForm> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController titleController = TextEditingController();
-  final TextEditingController descriptionController = TextEditingController();
+  TextEditingController titleController = TextEditingController();
+  TextEditingController descriptionController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -133,6 +135,38 @@ class _MyHomePageState extends State<MyHomePage> {
       ));
     });
   }
+  void editTask(BuildContext context, int index) {
+    Task task = tasks[index];
+    TextEditingController titleController = TextEditingController(text: task.title);
+    TextEditingController descriptionController = TextEditingController(text: task.description);
+
+    showDialog(context: context, builder: (context) => AlertDialog(
+      title: Text('Edit Task'),
+      content:
+        Column(children: [
+          TextField(autocorrect: false, controller: titleController),
+          TextField(autocorrect: false, controller: descriptionController),
+        ],),
+        actions: [
+          TextButton(
+            onPressed: () {
+              setState(() {
+                task.title = titleController.text;
+                task.description = descriptionController.text;
+              });
+              Navigator.pop(context);
+            },
+            child: Text('Save'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            child: Text('Cancel'),
+          ),
+        ],
+    ));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -152,6 +186,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 itemBuilder: (context, index) {
                   Task task = tasks[index];
                   return ListTile(
+                    onTap: () => editTask(context, index),
                     title: Text(
                       task.title,
                       style: TextStyle(
