@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/task.dart';
 import '../widgets/task_form.dart';
+import 'task_detail_screen.dart';
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
@@ -24,7 +25,6 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   List<Task> tasks = [];
-  final _editFormKey = GlobalKey<FormState>();
 
   void addTask(String title, String description, Priorities priority) {
     setState(() {
@@ -35,74 +35,13 @@ class _MyHomePageState extends State<MyHomePage> {
       ));
     });
   }
-  void editTask(BuildContext context, int index) {
-    Task task = tasks[index];
-    TextEditingController titleController = TextEditingController(text: task.title);
-    TextEditingController descriptionController = TextEditingController(text: task.description);
-    Priorities priorityController = task.priority;
-    Priorities selectedPriority = task.priority;
-
-    showDialog(context: context, builder: (context) => AlertDialog(
-      title: Text('Edit Task'),
-      content:
-      Form(
-        key: _editFormKey,
-        child :Column(children: [
-          SizedBox(height: 20),
-          TextFormField(autocorrect: false,
-          validator: (value) {
-            if (value.toString().trim() == '') {
-              return 'Please enter some text';
-            }
-            return null;
-          },
-           controller: titleController),
-           SizedBox(height: 20),
-          TextFormField(autocorrect: false, controller: descriptionController, validator: (value) {
-            if (value.toString().trim() == '') {
-              return 'Please enter some text';
-            }
-            return null;
-          }),
-          SizedBox(height: 20),
-          DropdownButtonFormField<Priorities>(
-            initialValue: selectedPriority,
-            items: [
-              DropdownMenuItem(value: Priorities.low, child: Text('Low', style: TextStyle(color: Colors.green))),
-              DropdownMenuItem(value: Priorities.medium, child: Text('Medium', style: TextStyle(color: Colors.orange))),
-              DropdownMenuItem(value: Priorities.high, child: Text('High', style: TextStyle(color: Colors.red))),
-            ],
-            onChanged: (value) {
-              setState(() {
-                priorityController = value!;
-              });
-            },
-          )
-        ],),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () {
-            if (_editFormKey.currentState!.validate()) {
-            setState(() {
-              task.title = titleController.text.trim();
-              task.description = descriptionController.text.trim();
-              task.priority = priorityController;
-            });
-            Navigator.pop(context);
-            }
-          },
-          child: Text('Save'),
-        ),
-        TextButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          child: Text('Cancel'),
-        ),
-      ],
-    ));
-    
+  void saveTask(Task task) {
+    setState(() {
+      int index = tasks.indexOf(task);
+      if (index != -1) {
+        tasks[index] = task;
+      }
+    });
   }
 
   @override
@@ -127,7 +66,7 @@ class _MyHomePageState extends State<MyHomePage> {
                   Task task = tasks[index];
                   Priorities color = task.priority;
                   return ListTile(
-                    onTap: () => editTask(context, index),
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => TaskDetailScreen(task: task, onSave: saveTask))),
                     title: Text(
                       task.title,
 
