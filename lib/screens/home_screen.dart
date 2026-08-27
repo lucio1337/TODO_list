@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/task.dart';
 import '../widgets/task_form.dart';
 import 'task_detail_screen.dart';
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
@@ -26,6 +28,12 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   List<Task> tasks = [];
 
+  @override
+  void initState() {
+    super.initState();
+    loadTasksFromJson();
+  }
+
   void addTask(String title, String description, Priorities priority) {
     setState(() {
       tasks.add(Task(
@@ -34,13 +42,28 @@ class _MyHomePageState extends State<MyHomePage> {
         priority: priority
       ));
     });
+    saveTasksToJson();
   }
   void saveTask(Task task) {
     setState(() {
-      int index = tasks.indexOf(task);
-      if (index != -1) {
-        tasks[index] = task;
-      }
+      //jj
+    });
+    saveTasksToJson();
+  }
+
+  Future<void> saveTasksToJson() async {
+    List<Map<String, dynamic>> taskMaps = tasks.map((task) => task.toJson()).toList();
+    String jsonString = jsonEncode(taskMaps);
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setString('tasks', jsonString);
+  }
+
+  Future<void> loadTasksFromJson() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? jsonString = prefs.getString('tasks') ?? '[]';
+    List<dynamic> taskMaps = jsonDecode(jsonString);
+    setState(() {
+      tasks = taskMaps.map((taskMap) => Task.fromJson(taskMap)).toList();
     });
   }
 
@@ -85,6 +108,7 @@ class _MyHomePageState extends State<MyHomePage> {
                             setState(() {
                               task.isDone = value!;
                             });
+                            saveTasksToJson();
                           },
                         ),
                         IconButton(
@@ -93,6 +117,7 @@ class _MyHomePageState extends State<MyHomePage> {
                             setState(() {
                               tasks.removeAt(index);
                             });
+                            saveTasksToJson();
                           },
                         )
                       ],
