@@ -1,17 +1,23 @@
-# todo_list
+# TODO_list
 
-A new Flutter project.
+![Zrzut ekranu aplikacji](screenshots/image.png)
 
-## Getting Started
+Prosty projekt we Flutterze do nauki tworzenia aplikacji mobilnych.
 
-This project is a starting point for a Flutter application.
+## Funkcjonalności
 
-A few resources to get you started if this is your first Flutter project:
+- Dodawanie zadań z nazwą, opisem i priorytetem (niski / średni / wysoki)
+- Oznaczanie zadań jako wykonane
+- Edycja i usuwanie zadań
+- Zapis danych lokalnie na urządzeniu - lista przetrwa zamknięcie aplikacji
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Uruchomienie
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+1. Przejdź do głównego folderu projektu
+2. Zainstaluj zależności: `flutter pub get`
+3. Uruchom aplikację: `flutter run`
+
+## Użyte technologie
+
+- Flutter / Dart
+- Pakiet `shared_preferences` do zapisu danych lokalnie
